@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LS Lucky Spin</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101020;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+header {
+  padding: 22px;
+  background: #191932;
+  border-bottom: 2px solid #7254ff;
+}
+h1 { color: #ffd45b; }
+.panel {
+  background: #1c1c38;
+  border: 1px solid #38385e;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 430px;
+}
+.balance {
+  color: #ffd45b;
+  font-size: 26px;
+  font-weight: bold;
+}
+.wheel-wrap {
+  width: min(85vw, 340px);
+  height: min(85vw, 340px);
+  margin: 25px auto;
+  position: relative;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: transform 5s cubic-bezier(.12,.75,.15,1);
+}
+.pointer {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  border-left: 17px solid transparent;
+  border-right: 17px solid transparent;
+  border-top: 34px solid white;
+}
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 24px;
+  background: #704cff;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled { opacity: .5; }
+#result {
+  color: #ffd45b;
+  font-size: 23px;
+  font-weight: bold;
+}
+footer { padding: 20px; color: #aaa; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎡 LS LUCKY SPIN</h1>
+  <p>Spin and collect fun points!</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Your Points</h2>
+    <div class="balance" id="balance">0 LS Points</div>
+  </section>
+
+  <section class="panel">
+    <h2>Lucky Wheel</h2>
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="600" height="600"></canvas>
+    </div>
+    <button id="spin">SPIN FREE</button>
+    <p id="result">Good luck!</p>
+  </section>
+</main>
+
+<footer>
+  LS Lucky Spin • Free entertainment only
+  <p>Points have no cash value.</p>
+</footer>
+
+<script>
+const values = [10,12,2,1,5,10,15,9,50,0];
+const colors = [
+  "#ff4757","#ffa502","#2ed573","#1e90ff",
+  "#a55eea","#ff6b81","#eccc68","#70a1ff",
+  "#7bed9f","#747d8c"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const spinButton = document.getElementById("spin");
+let points = 0;
+let rotation = 0;
+let spinning = false;
+
+function drawWheel() {
+  const center = 300;
+  const radius = 290;
+  const slice = Math.PI * 2 / values.length;
+
+  values.forEach((value, i) => {
+    const start = i * slice - Math.PI / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, radius, start, start + slice);
+    ctx.closePath();
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(start + slice / 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 38px Arial";
+    ctx.textAlign = "right";
+    ctx.fillText(value + " pts", 260, 12);
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(center, center, 45, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+}
+
+drawWheel();
+
+spinButton.addEventListener("click", () => {
+  if (spinning) return;
+
+  spinning = true;
+  spinButton.disabled = true;
+  document.getElementById("result").textContent = "Spinning...";
+
+  const winner = Math.floor(Math.random() * values.length);
+  const slice = 360 / values.length;
+  const target = 360 - (winner * slice + slice / 2);
+
+  rotation += 1800 + target - (rotation % 360);
+  canvas.style.transform = `rotate(${rotation}deg)`;
+
+  setTimeout(() => {
+    points += values[winner];
+    document.getElementById("balance").textContent =
+      points + " LS Points";
+    document.getElementById("result").textContent =
+      "You won " + values[winner] + " points!";
+
+    spinning = false;
+    spinButton.disabled = false;
+  }, 5100);
+});
+</script>
+</body>
+</html>
